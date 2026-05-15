@@ -1,0 +1,40 @@
+# Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins-dependencies
+.cache/
+flutter_*.png
+linked_*.ds
+unlinked.ds
+unlinked_spec.ds
+.fvm/
+
+# Android native build
+android/app/.cxx/
+android/.gradle/
+android/app/build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Android (makineye özel)
+android/local.properties
+
+# Yerel gizli anahtarlar
+/.env
+.env
+.env.*
+.envv
+.env.local
+assets/env/.env
+
+# Android build çıktıları
+android/app/build/
+android/.gradle/
+
+# OS
+Thumbs.db
+.DS_Store
