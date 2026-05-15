@@ -26,8 +26,10 @@ android/local.properties
 # Yerel gizli anahtarlar
 /.env
 .env
-.env.*
+.env.local
 .envv
+!.env.example
+!**/.env.example
 .env.local
 assets/env/.env
 
