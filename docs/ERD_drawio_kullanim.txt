@@ -1,0 +1,32 @@
+AKILLI ASANSOR BAKIM — ERD (SON HAL)
+=====================================
+
+Dosya: docs/ERD_Akilli_Asansor_Bakim.drawio
+
+NASIL ACILIR
+1) https://app.diagrams.net veya draw.io masaustu
+2) Dosya → Ac → ERD_Akilli_Asansor_Bakim.drawio
+3) Istersen renk/konum duzenle (hocaya ozel gorunsun diye biraz kaydir)
+4) Dosya → Farkli Kaydet → PDF veya PNG → odevine ekle
+
+TESLIM
+- ERD_Akilli_Asansor_Bakim.pdf (veya .png)
+- Kisa aciklama: 6 varlik, hepsi 1:N, M:N yok
+
+VARLIKLAR (6 adet — Supabase son sema)
+- KULLANICI (users)
+- ASANSOR (elevators) — merkez
+- IS_EMRI (work_orders)
+- BAKIM_RAPORU (maintenance_reports)
+- IOT_TELEMETRI (iot_telemetry_logs)
+- TAHMINSel_UYARI (predictive_alerts)
+
+ILISKILER (1:N)
+- KULLANICI 1 — N IS_EMRI (atanan / olusturan)
+- KULLANICI 1 — N BAKIM_RAPORU
+- KULLANICI 1 — N TAHMINSel_UYARI (onaylayan)
+- ASANSOR 1 — N IS_EMRI
+- ASANSOR 1 — N BAKIM_RAPORU
+- ASANSOR 1 — N IOT_TELEMETRI
+- ASANSOR 1 — N TAHMINSel_UYARI
+- IS_EMRI 1 — N BAKIM_RAPORU

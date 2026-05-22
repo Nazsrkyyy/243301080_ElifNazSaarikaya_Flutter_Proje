@@ -38,11 +38,7 @@ class HomePage extends ConsumerWidget {
                   'Kontrol paneli',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Telemetri: çevrimdışı SQLite + çevrimiçi Supabase Realtime',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
@@ -69,10 +65,7 @@ class HomePage extends ConsumerWidget {
                     .animate(delay: 140.ms)
                     .fadeIn(duration: 550.ms)
                     .slideY(begin: 0.05),
-                const SizedBox(height: 20),
-                _ShimmerInsightCard(isDark: isDark)
-                    .animate(delay: 200.ms)
-                    .fadeIn(duration: 600.ms),
+                const SizedBox(height: 10),
               ]),
             ),
           ),
@@ -291,12 +284,7 @@ class _TelemetryChartCard extends StatelessWidget {
                   'Canlı telemetri (örnek)',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Aşama 3: Supabase Realtime ile ivmeölçer akışı',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 Expanded(
                   child: LineChart(
                     LineChartData(
@@ -350,33 +338,3 @@ class _TelemetryChartCard extends StatelessWidget {
   }
 }
 
-class _ShimmerInsightCard extends StatelessWidget {
-  const _ShimmerInsightCard({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final hi = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
-    return Shimmer.fromColors(
-      baseColor: isDark ? Colors.white.withValues(alpha: 0.06) : hi,
-      highlightColor: isDark ? Colors.white.withValues(alpha: 0.14) : Colors.white,
-      period: const Duration(milliseconds: 1600),
-      child: Container(
-        height: 96,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: base,
-        ),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Text(
-          'İş emirleri, periyodik bakım tarihleri ve son raporlar için “Takip” sekmesine bakın.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ),
-    );
-  }
-}

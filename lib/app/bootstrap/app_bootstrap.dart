@@ -4,9 +4,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_env.dart';
-import '../../core/data/supabase_auth_bootstrap.dart';
-import '../../core/data/supabase_demo_seed.dart';
+import '../../core/data/konya_sample_seed.dart';
 import '../../core/offline/infrastructure/database/offline_database.dart';
+import '../../core/offline/infrastructure/repositories/sqflite_local_mirror_repository.dart';
 
 /// Windows / Linux / macOS: `openDatabase` için FFI fabrikası (aksi halde uygulama çöker).
 void ensureSqfliteForDesktop() {
@@ -32,17 +32,24 @@ Future<void> bootstrapSupabase() async {
     url: url,
     anonKey: anonKey,
   );
-  await ensureTechnicianSession();
   try {
-    await ensureSupabaseDemoData();
+    await ensureKonyaSampleData();
   } catch (e, st) {
-    debugPrint('ensureSupabaseDemoData: $e\n$st');
+    debugPrint('ensureKonyaSampleData: $e\n$st');
   }
 }
 
 /// Yerel SQLite + OpLog (internetsiz çalışma).
 Future<void> bootstrapLocalData() async {
   await OfflineDatabase.instance.open();
+  if (!isSupabaseConfigured) {
+    try {
+      final repo = SqfliteLocalMirrorRepository(OfflineDatabase.instance);
+      await ensureOfflineKonyaSampleData(repo);
+    } catch (e, st) {
+      debugPrint('ensureOfflineKonyaSampleData: $e\n$st');
+    }
+  }
 }
 
 bool get isSupabaseConfigured => isSupabaseConfiguredEnv;

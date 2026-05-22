@@ -89,11 +89,18 @@ final sahaWorkOrdersProvider =
   if (!isSupabaseConfigured) {
     return ref.read(localMirrorRepositoryProvider).listWorkOrders();
   }
-  final rows = await Supabase.instance.client
-      .from('work_orders')
-      .select()
-      .order('updated_at', ascending: false)
-      .limit(50);
+  final client = Supabase.instance.client;
+  final uid = client.auth.currentUser?.id;
+  var query = client.from('work_orders').select();
+  if (uid != null) {
+    final userRow = await client.from('users').select('role').eq('id', uid).maybeSingle();
+    final role = userRow?['role'] as String? ?? 'technician';
+    final elevated = role == 'admin' || role == 'supervisor' || role == 'viewer';
+    if (!elevated) {
+      query = query.eq('assigned_technician_id', uid);
+    }
+  }
+  final rows = await query.order('updated_at', ascending: false).limit(50);
   return (rows as List<dynamic>)
       .map((e) => _woFromRow(Map<String, dynamic>.from(e as Map)))
       .toList();

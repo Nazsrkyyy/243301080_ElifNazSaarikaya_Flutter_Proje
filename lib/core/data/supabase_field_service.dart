@@ -53,6 +53,12 @@ String formatSupabaseError(Object e) {
     if (msg.isNotEmpty) return msg;
     return e.code ?? 'postgrest';
   }
-  if (e is AuthException) return e.message;
+  if (e is AuthException) {
+    final m = e.message.toLowerCase();
+    if (m.contains('invalid') || m.contains('credentials')) {
+      return 'Geçersiz e-posta veya şifre';
+    }
+    return e.message;
+  }
   return e.toString();
 }

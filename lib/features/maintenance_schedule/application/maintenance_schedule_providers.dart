@@ -41,44 +41,23 @@ Future<List<WorkOrderScheduleItem>> _workOrdersFromSupabase() async {
   final uid = client.auth.currentUser?.id;
   final dynamic rows;
 
-  if (uid == null) {
-    rows = await client
-        .from('work_orders')
-        .select(
-          'id, elevator_id, title, description, status, priority, scheduled_at, '
-          'elevators ( building_name )',
-        )
-        .inFilter('status', ['open', 'in_progress'])
-        .order('scheduled_at', ascending: true)
-        .limit(80);
-  } else {
+  var query = client
+      .from('work_orders')
+      .select(
+        'id, elevator_id, title, description, status, priority, scheduled_at, '
+        'elevators ( building_name )',
+      );
+
+  if (uid != null) {
     final userRow = await client.from('users').select('role').eq('id', uid).maybeSingle();
     final role = userRow?['role'] as String? ?? 'technician';
     final elevated = role == 'admin' || role == 'supervisor' || role == 'viewer';
-
-    if (elevated) {
-      rows = await client
-          .from('work_orders')
-          .select(
-            'id, elevator_id, title, description, status, priority, scheduled_at, '
-            'elevators ( building_name )',
-          )
-          .inFilter('status', ['open', 'in_progress'])
-          .order('scheduled_at', ascending: true)
-          .limit(80);
-    } else {
-      rows = await client
-          .from('work_orders')
-          .select(
-            'id, elevator_id, title, description, status, priority, scheduled_at, '
-            'elevators ( building_name )',
-          )
-          .or('assigned_technician_id.eq.$uid,created_by.eq.$uid')
-          .inFilter('status', ['open', 'in_progress'])
-          .order('scheduled_at', ascending: true)
-          .limit(80);
+    if (!elevated) {
+      query = query.or('assigned_technician_id.eq.$uid,created_by.eq.$uid');
     }
   }
+
+  rows = await query.order('scheduled_at', ascending: false).limit(80);
 
   final list = <WorkOrderScheduleItem>[];
   for (final raw in rows as List<dynamic>) {
@@ -216,26 +195,19 @@ final recentMaintenanceReportsProvider =
     final client = Supabase.instance.client;
     final uid = client.auth.currentUser?.id;
     final dynamic rows;
-    if (uid == null) {
-      rows = await client
-          .from('maintenance_reports')
-          .select(
-            'id, work_order_id, elevator_id, submitted_at, '
-            'elevators ( building_name )',
-          )
-          .order('submitted_at', ascending: false)
-          .limit(30);
-    } else {
-      rows = await client
-          .from('maintenance_reports')
-          .select(
-            'id, work_order_id, elevator_id, submitted_at, '
-            'elevators ( building_name )',
-          )
-          .eq('technician_id', uid)
-          .order('submitted_at', ascending: false)
-          .limit(30);
+    var reportQuery = client.from('maintenance_reports').select(
+      'id, work_order_id, elevator_id, submitted_at, '
+      'elevators ( building_name )',
+    );
+    if (uid != null) {
+      final userRow = await client.from('users').select('role').eq('id', uid).maybeSingle();
+      final role = userRow?['role'] as String? ?? 'technician';
+      final elevated = role == 'admin' || role == 'supervisor' || role == 'viewer';
+      if (!elevated) {
+        reportQuery = reportQuery.eq('technician_id', uid);
+      }
     }
+    rows = await reportQuery.order('submitted_at', ascending: false).limit(30);
 
     final list = <RecentReportItem>[];
     for (final raw in rows as List<dynamic>) {

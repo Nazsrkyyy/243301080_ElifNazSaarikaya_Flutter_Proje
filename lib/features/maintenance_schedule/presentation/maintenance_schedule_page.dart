@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/widgets/cyber_background.dart';
 import '../../maintenance/presentation/maintenance_form_page.dart';
+import '../../auth/application/auth_providers.dart';
 import '../application/maintenance_schedule_providers.dart';
 import '../domain/maintenance_schedule_models.dart';
 
@@ -22,7 +23,9 @@ class MaintenanceSchedulePage extends ConsumerWidget {
     final workOrders = ref.watch(myActiveWorkOrdersProvider);
     final periodic = ref.watch(periodicDueElevatorsProvider);
     final recent = ref.watch(recentMaintenanceReportsProvider);
+    final profile = ref.watch(currentUserProfileProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final userName = profile.valueOrNull?['full_name'] as String?;
 
     return CyberBackground(
       isDark: isDark,
@@ -40,6 +43,11 @@ class MaintenanceSchedulePage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
+                  Text(
+                    userName != null ? 'Merhaba, $userName' : 'Demo modu — tüm kayıtlar',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
                   Text('İş emirleri', style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 8),
                   workOrders.when(

@@ -25,8 +25,7 @@ String envSupabaseAnonKey() {
   return dotenv.env['SUPABASE_ANON_KEY']?.trim() ?? '';
 }
 
-bool get isSupabaseConfiguredEnv =>
-    envSupabaseUrl().isNotEmpty && envSupabaseAnonKey().isNotEmpty;
+bool get isSupabaseConfiguredEnv => false;
 
 /// OpenAI (risk asistanı). Öncelik: dart-define → .env → cihaz prefs.
 String envOpenAiApiKey() {

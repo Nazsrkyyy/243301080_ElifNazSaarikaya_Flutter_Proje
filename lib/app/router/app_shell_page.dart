@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../features/auth/application/auth_providers.dart';
+import '../../features/auth/presentation/login_page.dart';
 import '../../features/technician_panel/presentation/technician_panel_page.dart';
 import '../../features/ar_guidance/presentation/ar_guidance_page.dart';
 import '../../features/maintenance_schedule/presentation/maintenance_schedule_page.dart';
 import '../../features/nfc/presentation/nfc_reader_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
 
-class AppShellPage extends StatelessWidget {
+class AppShellPage extends ConsumerWidget {
   const AppShellPage({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -24,7 +28,11 @@ class AppShellPage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(currentUserProfileProvider);
+    final name = profile.valueOrNull?['full_name'] as String? ?? 'Kullanıcı';
+    final role = profile.valueOrNull?['role'] as String? ?? '';
+
     return Scaffold(
       drawer: Drawer(
         child: SafeArea(
@@ -42,12 +50,25 @@ class AppShellPage extends StatelessWidget {
                 ),
                 child: Align(
                   alignment: Alignment.bottomLeft,
-                  child: Text(
-                    'Akıllı Asansör',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      if (role.isNotEmpty)
+                        Text(
+                          role,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Colors.white70,
+                              ),
                         ),
+                    ],
                   ),
                 ),
               ),
@@ -91,6 +112,24 @@ class AppShellPage extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context);
                   context.push(SettingsPage.routePath);
+                },
+              ),
+              const Spacer(),
+              ListTile(
+                leading: const Icon(Icons.login),
+                title: const Text('Giriş (isteğe bağlı)'),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push(LoginPage.routePath);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Oturumu kapat'),
+                onTap: () async {
+                  await Supabase.instance.client.auth.signOut();
+                  ref.invalidate(authSessionProvider);
+                  if (context.mounted) Navigator.pop(context);
                 },
               ),
             ],

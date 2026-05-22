@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/ar_guidance/presentation/ar_guidance_page.dart';
+import '../../features/auth/presentation/login_page.dart';
 import '../../features/dashboard/presentation/predictive_dashboard_page.dart';
 import '../../features/home/presentation/home_page.dart';
 import '../../features/maintenance/presentation/maintenance_form_page.dart';
@@ -19,6 +20,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: _rootNavigatorKey,
     initialLocation: HomePage.routePath,
     routes: [
+      GoRoute(
+        path: LoginPage.routePath,
+        name: LoginPage.routeName,
+        builder: (context, state) => const LoginPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShellPage(navigationShell: navigationShell);
